@@ -3,7 +3,6 @@ import { EmbedBuilder } from "@fluxerjs/builders";
 import * as api from "../../../api/client.js";
 import { getPinChannelId } from "../../../configStore.js";
 import { instanceUrl } from "../../../configVars.js";
-import { getPinReactionUserIds } from "../../connection/utilities/pinHistoryHydration.js";
 
 /**
  * Live (reaction-triggered) pinning: pin-check/pin-log calls, pin quip, and the pin alert embed.
@@ -122,20 +121,3 @@ export async function sendPinAlert(message, client, pinnerUserIds) {
 
   return { sent: true, milestones };
 }
-
-/**
- * Pin a message that just reached the configured pin threshold: re-checks not-already-pinned,
- * collects non-bot pinner ids, logs it, and sends the pin alert embed.
- * @param {import('@fluxerjs/core').Message} message
- * @param {import('@fluxerjs/core').MessageReaction} pinReaction
- * @param {import('@fluxerjs/core').Client} client
- * @returns {Promise<{sent: boolean, milestones: Array}>}
- */
-export const messagePinner = async (message, pinReaction, client) => {
-  const pinnerUserIds = await getPinReactionUserIds(message, {
-    app: "fluxer",
-    emoid: pinReaction.emoji.id ?? pinReaction.emoji.name,
-    emoji: pinReaction.emoji.name,
-  });
-  return sendPinAlert(message, client, pinnerUserIds);
-};

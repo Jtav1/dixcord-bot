@@ -110,7 +110,20 @@ export function findPinReaction(message, pinEmoji) {
 }
 
 /**
- * Collect user ids (non-bot) who reacted with the configured pin emoji.
+ * Fetch ids of users who reacted with an emoji, excluding bots and the message author.
+ * @param {import("@fluxerjs/core").Message} message
+ * @param {{id?:string,name:string}} emoji
+ * @returns {Promise<string[]>}
+ */
+export async function fetchPinnerIds(message, emoji) {
+  const users = await message.fetchReactionUsers(emoji);
+  return users
+    .filter((user) => !user.bot && user.id !== message.author.id)
+    .map((user) => user.id);
+}
+
+/**
+ * Collect pinner ids (non-bot, non-author) for the configured pin emoji.
  * @param {import("@fluxerjs/core").Message} message
  * @param {{app:string|null,emoid:string|null,emoji:string|null}|null} pinEmoji
  * @returns {Promise<string[]>}
@@ -118,9 +131,7 @@ export function findPinReaction(message, pinEmoji) {
 export async function getPinReactionUserIds(message, pinEmoji) {
   const pinReaction = findPinReaction(message, pinEmoji);
   if (!pinReaction) return [];
-
-  const users = await message.fetchReactionUsers(pinReaction.emoji);
-  return users.filter((user) => !user.bot).map((user) => user.id);
+  return fetchPinnerIds(message, pinReaction.emoji);
 }
 
 /**
