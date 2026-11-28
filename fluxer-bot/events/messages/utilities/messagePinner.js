@@ -2,7 +2,7 @@ import { EmbedBuilder } from "@fluxerjs/builders";
 
 import * as api from "../../../api/client.js";
 import { getPinChannelId } from "../../../configStore.js";
-import { instanceUrl } from "../../../configVars.js";
+import { guildId as configuredGuildId, instanceUrl } from "../../../configVars.js";
 
 /**
  * Live (reaction-triggered) pinning: pin-check/pin-log calls, pin quip, and the pin alert embed.
@@ -76,6 +76,9 @@ export async function sendPinAlert(message, client, pinnerUserIds) {
   const attachmentUrls = [...message.attachments.values()].map((a) =>
     String(a.url),
   );
+  const channelId = String(message.channelId);
+  // message.guildId is null on REST-fetched messages; fall back to the configured guild.
+  const guildId = message.guildId ?? configuredGuildId ?? null;
 
   const milestones = await logPinnedMessage({
     app: "fluxer",
@@ -83,16 +86,16 @@ export async function sendPinAlert(message, client, pinnerUserIds) {
     authorId: message.author?.id ?? null,
     contents: message.content ? String(message.content) : null,
     attachments: attachmentUrls,
-    channelId: String(message.channelId),
+    channelId,
     channelName,
     pinnerIds: pinnerUserIds.filter(Boolean),
-    guildId: message.guildId ?? null,
+    guildId,
   });
 
   // No confirmed Fluxer message-permalink format exists yet (Message has no .url getter like
   // discord.js) — this guesses at a Discord-style URL against the configured instance, same
   // deviation noted in utilities/reminderRequest.js; verify against a real Fluxer instance.
-  const messageUrl = `${instanceUrl ?? ""}/channels/${message.guildId}/${message.channelId}/${message.id}`;
+  const messageUrl = `${instanceUrl ?? ""}/channels/${guildId}/${channelId}/${message.id}`;
 
   const embed = new EmbedBuilder()
     .setColor(0xbc0302)
