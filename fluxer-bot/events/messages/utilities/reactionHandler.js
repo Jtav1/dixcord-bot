@@ -265,6 +265,21 @@ async function handleTimeoutVoteAdd(ctx, options) {
   }
 }
 
+/** Debug: log detected emoji vs configured pin emoji, and per-emoji reaction counts on the message. */
+function logReactionDebug(action, ctx, options) {
+  const emo = toEmojiObject(ctx.emoji);
+  const pin = options.pinEmoji;
+  console.log(
+    `bot: [reaction-debug] ${action} msg=${ctx.message.id} user=${ctx.userId} emoji=${JSON.stringify(emo)} pinEmoji=${JSON.stringify(pin ?? null)} matchesPin=${emojisMatch(emo, pin)}`,
+  );
+  const counts = [...(ctx.message.reactions?.cache?.values() ?? [])].map(
+    (r) => `${r.emoji?.id ?? r.emoji?.name}(${r.emoji?.name})=${r.count}`,
+  );
+  console.log(
+    `bot: [reaction-debug] counts after ${action} msg=${ctx.message.id}: ${counts.join(", ") || "none"}`,
+  );
+}
+
 /**
  * @param {ReactionCtx} ctx
  * @param {ReturnType<typeof buildReactionOptions>} options
@@ -272,6 +287,7 @@ async function handleTimeoutVoteAdd(ctx, options) {
  */
 export async function handleReactionAdd(ctx, options) {
   if (!ctx.message || !ctx.emoji) return;
+  logReactionDebug("add", ctx, options);
   incrementCounter("reactionsProcessedTotal");
 
   const isSelfReaction = ctx.userId === ctx.message.author.id;
@@ -350,6 +366,7 @@ export async function handleReactionAdd(ctx, options) {
  */
 export async function handleReactionRemove(ctx, options) {
   if (!ctx.message || !ctx.emoji) return;
+  logReactionDebug("remove", ctx, options);
   incrementCounter("reactionsProcessedTotal");
 
   const isSelfReaction = ctx.userId === ctx.message.author.id;
