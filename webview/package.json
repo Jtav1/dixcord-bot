@@ -16,7 +16,7 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.0",
     "helmet": "^8.3.0",
-    "http-proxy-middleware": "^4.2.1",
+    "http-proxy-middleware": "^4.2.2",
     "vue": "^3.5.43",
     "vue-router": "^5.3.1",
     "vuetify": "^4.2.1"
